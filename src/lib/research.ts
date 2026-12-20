@@ -54,7 +54,8 @@ export function parseOffer(text: string): OfferFacts | null {
 
   const company =
     text.match(/(?:company|employer)\s*:\s*([^\n,]+)/i)?.[1]?.trim() ??
-    text.match(/\bat\s+([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,2})/)?.[1]?.trim();
+    text.match(/\b(?:at|from|with)\s+([A-Z][A-Za-z0-9&.\-]+(?:\s+[A-Z][A-Za-z0-9&.\-]+){0,2})/)?.[1]?.trim() ??
+    text.match(/^\s*([A-Z][A-Za-z0-9&.\-]+)\s+offer\b/)?.[1]?.trim();
   const cleanCompany = company?.replace(/[.,;:!?]+$/, "").split(/\.\s/)[0]?.trim();
   if (cleanCompany && !STOP_COMPANIES.has(cleanCompany.toLowerCase())) facts.company = cleanCompany.slice(0, 80);
 
