@@ -52,7 +52,11 @@ export async function POST(req: Request) {
   const research = await researchForTurn(recentUserTexts).catch(() => null);
   const basePrompt = generateSystemPrompt({ library, promptOptions });
   const researchJson = research ? JSON.stringify(research) : "";
-  const context = researchJson.length > 3000 ? `${researchJson.slice(0, 3000)}…` : researchJson;
+  // Hard request budget: the keyless demo endpoint caps a request at ~16k
+  // characters, so the prompt, the offer and the research share one budget.
+  const REQUEST_BUDGET = 14500;
+  const room = Math.max(1200, REQUEST_BUDGET - basePrompt.length);
+  const context = researchJson.slice(0, Math.max(0, room - 3000));
   const system = research
     ? `${basePrompt}\n\n## RESEARCH CONTEXT\nReal data fetched for this turn (use these numbers; if a block says source "sample", label it as sample data):\n${context}`
     : basePrompt;
@@ -67,11 +71,17 @@ export async function POST(req: Request) {
   if (!last || last.role !== "user") {
     return badRequest("messages must end with a user message");
   }
-  const userText = textOf(last).slice(0, 6000);
+  const userText = textOf(last).slice(0, Math.min(6000, Math.max(600, room - context.length)));
   const messages: ModelMessage[] = [
     ...history.slice(0, -1),
     { role: "user", content: `${system}\n\n---\n\n${userText}` },
   ];
+
+  // Drop the oldest turns until the whole request fits.
+  while (messages.length > 1 && system.length + JSON.stringify(messages).length > REQUEST_BUDGET + 800) {
+    messages.shift();
+    while (messages.length > 1 && messages[0].role !== "user") messages.shift();
+  }
 
   const result = streamText({
     model: openai.chat(config.model),
