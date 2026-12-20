@@ -4,6 +4,9 @@
 
 Built for the [Burn the Chat](https://www.burnthechat.com/) buildathon (OpenUI) with real data from [Monid](https://monid.ai).
 
+**Demo:** [docs/demo.mp4](docs/demo.mp4) (41s) · **Screens:** [title](docs/screens/title.png) ·
+[deal sheet](docs/screens/deal.png) · [counter plan](docs/screens/counter.png)
+
 ## Why it is not a chat app
 
 Most AI answers about an offer are walls of text: "here are some things to consider". OfferRoom answers with an interface you operate: a deal sheet with the numbers, a market band with your percentile, a counter builder whose sliders move the total, and a ready-to-send email. Every answer is a screen, not a paragraph.
