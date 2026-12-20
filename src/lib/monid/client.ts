@@ -29,6 +29,12 @@ export type MonidEndpointCard = {
   score?: number;
 };
 
+export function costValue(cost: MonidRun["cost"]): number | undefined {
+  if (typeof cost === "number") return cost;
+  if (cost && typeof cost === "object" && typeof cost.value === "number") return cost.value;
+  return undefined;
+}
+
 export type MonidRun = {
   runId: string;
   provider: string;
@@ -36,7 +42,8 @@ export type MonidRun = {
   status: string;
   output?: unknown;
   price?: unknown;
-  cost?: number;
+  /** The API returns { value, currency } here; some endpoints send a plain number. */
+  cost?: number | { value?: number; currency?: string };
   resultCount?: number;
   providerResponse?: { httpStatus?: number; error?: unknown };
   createdAt?: string;
@@ -51,9 +58,14 @@ export function monidEnabled(): boolean {
   return monidKey().length > 0;
 }
 
+/** A hung provider must never hang the turn: every request is bounded. */
+const TIMEOUT_MS = 25_000;
+
 async function call<T>(path: string, init?: { body?: unknown; method?: string; signal?: AbortSignal }): Promise<T> {
   const key = monidKey();
   if (!key) throw new MonidError("MONID_API_KEY is not set");
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
 
   const res = await fetch(`${BASE_URL}${path}`, {
     method: init?.method ?? (init?.body ? "POST" : "GET"),
@@ -62,7 +74,7 @@ async function call<T>(path: string, init?: { body?: unknown; method?: string; s
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
     },
     body: init?.body ? JSON.stringify(init.body) : undefined,
-    signal: init?.signal,
+    signal,
   });
 
   const text = await res.text();
@@ -79,7 +91,7 @@ async function call<T>(path: string, init?: { body?: unknown; method?: string; s
       | { message?: string; errorCode?: string; error?: { message?: string; code?: string } }
       | null;
     throw new MonidError(
-      err?.message || err?.error?.message || `Monid ${path} failed (${res.status})`,
+      err?.message || err?.error?.message || `Monid ${path} failed (${res.status}): ${text.slice(0, 200)}`,
       res.status,
       err?.errorCode || err?.error?.code,
     );
@@ -87,9 +99,22 @@ async function call<T>(path: string, init?: { body?: unknown; method?: string; s
   return payload as T;
 }
 
+/** One retry for transient gateway/provider failures. */
+async function callWithRetry<T>(path: string, init?: { body?: unknown; method?: string; signal?: AbortSignal }): Promise<T> {
+  try {
+    return await call<T>(path, init);
+  } catch (error) {
+    if (error instanceof MonidError && (error.status === 429 || error.status === 503)) {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      return call<T>(path, init);
+    }
+    throw error;
+  }
+}
+
 /** Semantic endpoint search. */
 export async function discover(q: string, opts?: { limit?: number; signal?: AbortSignal }) {
-  const res = await call<{ items?: MonidEndpointCard[]; total?: number }>("/v1/discover/endpoints", {
+  const res = await callWithRetry<{ items?: MonidEndpointCard[]; total?: number }>("/v1/discover/endpoints", {
     body: { q, limit: opts?.limit ?? 5 },
     signal: opts?.signal,
   });
@@ -125,7 +150,7 @@ export async function run(
   opts?: { maxCost?: number; tag?: string; signal?: AbortSignal },
 ): Promise<MonidRun> {
   const maxCost = opts?.maxCost ?? Number(process.env.MONID_MAX_COST_PER_RUN || 0.05);
-  const first = await call<MonidRun>("/v1/run", {
+  const first = await callWithRetry<MonidRun>("/v1/run", {
     body: { provider, endpoint, input, maxCost, tag: opts?.tag },
     signal: opts?.signal,
   });

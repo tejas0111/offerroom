@@ -108,8 +108,13 @@ export type ResearchContext = {
   open_roles?: unknown;
 };
 
-export async function researchForTurn(text: string): Promise<ResearchContext | null> {
-  const offer = parseOffer(text);
+/** Try the newest message first, then earlier turns, so follow-ups keep the offer. */
+export async function researchForTurn(texts: string[]): Promise<ResearchContext | null> {
+  let offer: OfferFacts | null = null;
+  for (const text of texts) {
+    offer = parseOffer(text);
+    if (offer?.company && offer?.role) break;
+  }
   if (!offer?.company || !offer?.role) return null;
 
   const [comps, company, col, roles] = await Promise.allSettled([
@@ -130,14 +135,7 @@ export async function researchForTurn(text: string): Promise<ResearchContext | n
     if (v && Array.isArray(v.rows)) {
       return {
         ...v,
-        rows: v.rows.slice(0, 5).map(({ company, level, base, bonus, equity, total }) => ({
-          company,
-          level,
-          base,
-          bonus,
-          equity,
-          total,
-        })),
+        rows: v.rows.slice(0, 5).map(({ company, title, mid }) => ({ company, title, mid })),
       };
     }
     return value;

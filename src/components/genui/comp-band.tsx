@@ -63,7 +63,7 @@ export function CompBand({ role, offer, p25, p50, p75, p90, location }: Props) {
 
       <div className="or-band-scale">
         {POINTS.map((pt, i) => (
-          <span key={pt.key} style={{ left: `${pos(values[i])}%` }}>
+          <span key={pt.key} className={i % 2 ? "or-band-scale-alt" : undefined} style={{ left: `${pos(values[i])}%` }}>
             <b>{pt.label}</b>
             {values[i] > 0 ? moneyShort(values[i]) : "–"}
           </span>

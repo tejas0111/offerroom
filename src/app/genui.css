@@ -189,28 +189,32 @@
 }
 
 .or-band-scale {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  position: relative;
+  height: 38px;
   margin-top: 8px;
 }
 
 .or-band-scale > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
   display: grid;
+  justify-items: center;
   gap: 1px;
   font-family: var(--or-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--or-muted);
   white-space: nowrap;
 }
 
-.or-band-scale > span:nth-child(2) { justify-items: center; }
-.or-band-scale > span:nth-child(3) { justify-items: center; }
-.or-band-scale > span:last-child { justify-items: end; }
+/* Alternate rows so close percentiles never collide. */
+.or-band-scale > span.or-band-scale-alt { top: 20px; }
+.or-band-scale > span:first-child { transform: translateX(0); justify-items: start; }
+.or-band-scale > span:last-child { transform: translateX(-100%); justify-items: end; }
 
 .or-band-scale b {
   font-weight: 500;
-  color: var(--or-faint);
+  color: var(--or-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-size: 9px;
@@ -468,4 +472,71 @@
 
 .monid-live .monid-dot {
   background: var(--or-money);
+}
+
+/* ---------- Base vocabulary, dressed as the dossier ---------- */
+
+.openui-table-container {
+  border: 1px solid var(--or-rule);
+  border-radius: 2px;
+  background: var(--or-surface);
+}
+
+.openui-table {
+  font-family: var(--or-sans);
+  color: var(--or-ink);
+}
+
+.openui-table-header {
+  background: var(--or-paper);
+}
+
+.openui-table-head {
+  font-family: var(--or-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--or-muted);
+}
+
+.openui-table-row {
+  border-color: var(--or-rule);
+}
+
+.openui-table-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.openui-table-cell--align-right {
+  font-family: var(--or-mono);
+  font-size: 12.5px;
+}
+
+.openui-intelligent-slider-label,
+.openui-intelligent-slider-output {
+  font-family: var(--or-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--or-muted);
+}
+
+.openui-intelligent-slider-range {
+  width: 100%;
+  accent-color: var(--or-ink);
+}
+
+.openui-separator {
+  height: 1px;
+  background: var(--or-rule);
+}
+
+.openui-intelligent-title {
+  font-family: var(--or-serif);
+  letter-spacing: -0.01em;
+}
+
+.openui-card {
+  background: var(--or-surface);
+  border: 1px solid var(--or-rule);
+  border-radius: 2px;
 }

@@ -40,7 +40,13 @@ for a, b in zip(marks, marks[1:]):
     speed = SPEED.get(a["name"], 1)
     if dur <= 0.05:
         continue
-    segments.append({"name": a["name"], "start": start, "dur": dur, "speed": speed, "out": dur / speed})
+    if speed > 1 and dur > 5:
+        # Model wait: keep a beat at the start and the streaming finish, cut the dead middle.
+        head, tail = 1.2, 2.6
+        segments.append({"name": a["name"], "start": start, "dur": head, "speed": 1, "out": head})
+        segments.append({"name": a["name"] + "-tail", "start": start + dur - tail, "dur": tail, "speed": 1, "out": tail})
+    else:
+        segments.append({"name": a["name"], "start": start, "dur": dur, "speed": speed, "out": dur / speed})
 
 filters = []
 labels = []

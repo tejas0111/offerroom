@@ -17,24 +17,21 @@ export type CompRow = {
 };
 
 export function sampleComps(query: { company: string; role: string; location?: string }) {
-  const rows: CompRow[] = [
-    { company: "Linear", level: "L4", role: "Product Engineer", location: "San Francisco, CA", base: 190000, bonus: 25000, equity: 35000, total: 250000 },
-    { company: "Linear", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 210000, bonus: 31500, equity: 45000, total: 286500 },
-    { company: "Notion", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 205000, bonus: 20000, equity: 60000, total: 285000 },
-    { company: "Figma", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 215000, bonus: 21500, equity: 70000, total: 306500 },
-    { company: "Vercel", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 200000, bonus: 15000, equity: 50000, total: 265000 },
-    { company: "Stripe", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 220000, bonus: 22000, equity: 80000, total: 322000 },
-    { company: "Ramp", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 210000, bonus: 25000, equity: 55000, total: 290000 },
-    { company: "Airbnb", level: "L5", role: "Senior Product Engineer", location: "San Francisco, CA", base: 195000, bonus: 19500, equity: 65000, total: 279500 },
+  const rows = [
+    { level: "L3", base: 155000, bonus: 16000, equity: 41000, total: 212000, count: 28 },
+    { level: "L4", base: 190000, bonus: 27000, equity: 98000, total: 315000, count: 30 },
+    { level: "L5", base: 229000, bonus: 34000, equity: 154000, total: 417000, count: 24 },
+    { level: "L6", base: 273000, bonus: 46000, equity: 315000, total: 634000, count: 9 },
   ];
-  const totals = rows.map((r) => r.total).sort((a, b) => a - b);
-  const at = (p: number) => totals[Math.min(totals.length - 1, Math.floor((p / 100) * totals.length))];
   return {
     source: "sample" as const,
     query,
     currency: "USD",
+    basis: "sample total-compensation rows",
     rows,
-    summary: { count: rows.length, p25: at(25), p50: at(50), p75: at(75), p90: at(90) },
+    summary: { count: 91, p25: 280000, p50: 330000, p75: 420000, p90: 560000 },
+    match: rows[2],
+    percentiles: null,
     fetchedAt: now(),
   };
 }

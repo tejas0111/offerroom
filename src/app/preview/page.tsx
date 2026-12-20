@@ -12,7 +12,7 @@ import { Renderer } from "@openuidev/react-lang";
 // Pass ?p=<url-encoded program> to render any other program.
 const PROGRAM = `root = Col([hero, band, verdict, comps, src, divider, title, baseSlide, eqSlide, delta, mail])
 hero = OfferHero("Linear", "Senior Product Engineer", 210000, 31500, 45000, "San Francisco, CA", "L5", 20000)
-band = CompBand("Senior Product Engineer", 306500, 271000, 288000, 305000, 322000, "San Francisco, CA")
+band = CompBand("Senior Product Engineer", 286500, 271000, 288000, 305000, 322000, "San Francisco, CA")
 verdict = Verdict("B+", "Strong offer, equity below p75", "Ask for equity, not base: base is already at market median.")
 comps = Table(["Company", "Level", "Base", "Equity", "Total"], [["Stripe", "L5", 220000, 80000, 322000], ["Figma", "L5", 215000, 70000, 306500], ["Notion", "L5", 205000, 60000, 285000]])
 src = SourceLine("Levels.fyi", "8 comps · Dec 20, 2026")

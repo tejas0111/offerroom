@@ -43,7 +43,13 @@ export async function POST(req: Request) {
 
   // Research before generation: extract the offer, fetch Monid data, and pass
   // it to the model as compact context. The data never enters the chat history.
-  const research = await researchForTurn(textOf(question)).catch(() => null);
+  // The newest message first, then earlier turns: "plan my counter" keeps the offer.
+  const recentUserTexts = modelMessages
+    .filter((m) => m.role === "user")
+    .slice(-3)
+    .reverse()
+    .map(textOf);
+  const research = await researchForTurn(recentUserTexts).catch(() => null);
   const basePrompt = generateSystemPrompt({ library, promptOptions });
   const researchJson = research ? JSON.stringify(research) : "";
   const context = researchJson.length > 3000 ? `${researchJson.slice(0, 3000)}…` : researchJson;

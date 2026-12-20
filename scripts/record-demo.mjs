@@ -89,11 +89,15 @@ await composer.click();
 await page.keyboard.type("Plan my counter: 8% more base, 20k more equity, and draft the email.", { delay: 18 });
 mark("typed");
 await caption("Ask for the counter.");
+const emailsBefore = await page.locator(".or-email").count();
 await page.keyboard.press("Enter");
 
-// The first screen can already contain an email draft, so wait for the
-// second one, which belongs to the follow-up answer.
-await page.waitForFunction(() => document.querySelectorAll(".or-email").length >= 2, null, { timeout: 240000 });
+// Wait for the follow-up answer: one more email draft than before.
+await page.waitForFunction(
+  (n) => document.querySelectorAll(".or-email").length > n,
+  emailsBefore,
+  { timeout: 240000 },
+);
 mark("screen2");
 await caption("The counter, and the draft that asks.");
 await page.waitForTimeout(2500);

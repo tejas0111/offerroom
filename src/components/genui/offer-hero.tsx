@@ -27,7 +27,7 @@ export function OfferHero({ company, role, base, bonus, equity, location, level,
 
       <div className="or-hero-total">
         <span className="or-amount">{money(annual)}</span>
-        <span className="or-per">annual total</span>
+        <span className="or-per">recurring / year</span>
       </div>
 
       <dl className="or-hero-grid">

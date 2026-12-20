@@ -7,7 +7,7 @@ export function CounterDelta({ current, target }: Props) {
   const to = toNumber(target);
   const delta = to - from;
   const share = from > 0 ? (delta / from) * 100 : 0;
-  const width = Math.min(100, Math.abs(share) * 4);
+  const width = Math.min(100, Math.abs(share));
 
   return (
     <div className={`or-delta ${delta >= 0 ? "or-delta-up" : "or-delta-down"}`}>
