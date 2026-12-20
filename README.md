@@ -61,7 +61,7 @@ streamed screen: OfferHero · CompBand · Verdict · CounterDelta · EmailDraft 
 
 ## Monid usage
 
-Every market number in the interface comes from a Monid call: compensation by company/role/level, company profile, and cost of living. Calls are cached for 10 minutes, capped per run and per session, and fall back to labeled sample data instead of failing the screen. Tool results never enter the conversation history.
+Every market number in the interface comes from a Monid call: compensation by company/role/level, company profile, and cost of living. Calls are cached for 10 minutes, capped per run and per session, and fall back to labeled sample data instead of failing the screen. Research data is injected per turn and never stored in the conversation.
 
 ## Development scripts
 

@@ -20,7 +20,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 /** Recent turns only: the keyless demo backend caps the whole request at 16k characters. */
-const MAX_HISTORY = 6;
+const MAX_HISTORY = 4;
 
 export async function POST(req: Request) {
   const { messages: uiMessages, model: requestedModel } = (await req.json()) as {
@@ -45,21 +45,26 @@ export async function POST(req: Request) {
   // it to the model as compact context. The data never enters the chat history.
   const research = await researchForTurn(textOf(question)).catch(() => null);
   const basePrompt = generateSystemPrompt({ library, promptOptions });
+  const researchJson = research ? JSON.stringify(research) : "";
+  const context = researchJson.length > 3000 ? `${researchJson.slice(0, 3000)}…` : researchJson;
   const system = research
-    ? `${basePrompt}\n\n## RESEARCH CONTEXT\nReal data fetched for this turn (use these numbers; if a block says source "sample", label it as sample data):\n${JSON.stringify(research)}`
+    ? `${basePrompt}\n\n## RESEARCH CONTEXT\nReal data fetched for this turn (use these numbers; if a block says source "sample", label it as sample data):\n${context}`
     : basePrompt;
 
   // The keyless demo endpoint rejects requests that carry a system role, so the
   // instructions ride at the top of the user turn instead. Any other
   // OpenAI-compatible backend sees the same text.
-  const history = modelMessages.slice(-MAX_HISTORY);
+  // Whole turns only: never start the history mid-exchange.
+  let history = modelMessages.slice(-MAX_HISTORY);
+  while (history.length > 0 && history[0].role !== "user") history = history.slice(1);
   const last = history.at(-1);
   if (!last || last.role !== "user") {
     return badRequest("messages must end with a user message");
   }
+  const userText = textOf(last).slice(0, 6000);
   const messages: ModelMessage[] = [
     ...history.slice(0, -1),
-    { role: "user", content: `${system}\n\n---\n\n${textOf(last)}` },
+    { role: "user", content: `${system}\n\n---\n\n${userText}` },
   ];
 
   const result = streamText({

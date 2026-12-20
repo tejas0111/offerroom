@@ -7,6 +7,8 @@
 
 const BASE_URL = process.env.MONID_BASE_URL || "https://api.monid.ai";
 
+const TERMINAL = new Set(["COMPLETED", "FAILED", "BLOCKED", "STOPPED", "TIMED_OUT"]);
+
 export class MonidError extends Error {
   constructor(
     message: string,
@@ -72,11 +74,14 @@ async function call<T>(path: string, init?: { body?: unknown; method?: string; s
   }
 
   if (!res.ok) {
-    const err = payload as { error?: { message?: string; code?: string } } | null;
+    // Monid errors are { code, message, errorCode, hints }.
+    const err = payload as
+      | { message?: string; errorCode?: string; error?: { message?: string; code?: string } }
+      | null;
     throw new MonidError(
-      err?.error?.message || `Monid ${path} failed (${res.status})`,
+      err?.message || err?.error?.message || `Monid ${path} failed (${res.status})`,
       res.status,
-      err?.error?.code,
+      err?.errorCode || err?.error?.code,
     );
   }
   return payload as T;
@@ -103,18 +108,30 @@ export async function inspect(provider: string, endpoint: string, signal?: Abort
   }>("/v1/inspect", { body: { provider, endpoint }, signal });
 }
 
-/** Execute one endpoint. maxCost caps the estimated charge. */
+async function poll(runId: string, signal?: AbortSignal): Promise<MonidRun> {
+  for (let i = 0; i < 30; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const run = await call<MonidRun>(`/v1/runs/${encodeURIComponent(runId)}`, { signal });
+    if (TERMINAL.has(run.status)) return run;
+  }
+  throw new MonidError(`Monid run ${runId} did not finish within 60s`);
+}
+
+/** Execute one endpoint. maxCost caps the estimated charge. Accepts async runs (202). */
 export async function run(
   provider: string,
   endpoint: string,
   input: Record<string, unknown>,
   opts?: { maxCost?: number; tag?: string; signal?: AbortSignal },
-) {
+): Promise<MonidRun> {
   const maxCost = opts?.maxCost ?? Number(process.env.MONID_MAX_COST_PER_RUN || 0.05);
-  return call<MonidRun>("/v1/run", {
+  const first = await call<MonidRun>("/v1/run", {
     body: { provider, endpoint, input, maxCost, tag: opts?.tag },
     signal: opts?.signal,
   });
+  // Async endpoints answer 202 with a runId; poll until terminal.
+  if (first.runId && !TERMINAL.has(first.status)) return poll(first.runId, opts?.signal);
+  return first;
 }
 
 export async function balance(signal?: AbortSignal) {

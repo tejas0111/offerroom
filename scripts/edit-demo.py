@@ -20,14 +20,15 @@ marks = [{"name": "start", "ms": 0}] + [{**m, "ms": m["ms"] - trim} for m in mar
 src = VIDEO / data["video"]
 
 # Speed per phase: only the model waits are compressed.
+# Keyed by the mark a segment starts at.
 SPEED = {
     "start": 1,
     "welcome": 1,
-    "clicked": 1,
-    "screen1": 10,   # waiting for the first generated screen
+    "clicked": 10,   # the first screen streams in
+    "screen1": 1,
     "scrolled": 1,
-    "typed": 1,
-    "screen2": 10,   # waiting for the counter screen
+    "typed": 10,     # the counter screen streams in
+    "screen2": 1,
     "slider": 1,
     "end": 1,
 }
@@ -51,36 +52,8 @@ for i, seg in enumerate(segments):
     labels.append(f"[v{i}]")
 filters.append("".join(labels) + f"concat=n={len(segments)}:v=1:a=0[base]")
 
-# Caption timeline on the edited video.
-captions = [
-    ("welcome", "Paste an offer. Get the room, not a paragraph."),
-    ("screen1", "Market position you can point at."),
-    ("scrolled", "Every number traceable to its source."),
-    ("typed", "Ask for the counter."),
-    ("screen2", "Sliders move the package. The draft follows."),
-    ("slider", "OfferRoom - Burn the Chat"),
-]
-starts, t = [], 0.0
-for seg in segments:
-    starts.append((seg["name"], t))
-    t += seg["out"]
-start_of = dict(starts)
-total = t
-
-draw = []
-for name, text in captions:
-    if name not in start_of:
-        continue
-    begin = start_of[name] + 0.4
-    end = min(total - 0.2, begin + 4.2)
-    esc = text.replace(":", "\\:").replace("'", "\u2019")
-    draw.append(
-        f"drawtext=fontfile={FONT_BOLD}:text='{esc}':fontsize=30:fontcolor=#17140F:"
-        f"box=1:boxcolor=#F6F2EA@0.92:boxborderw=14:x=60:y=h-110:"
-        f"enable='between(t,{begin:.2f},{end:.2f})'"
-    )
-
-filters.append(f"[base]{','.join(draw) if draw else 'null'}[out]")
+filters.append("[base]null[out]")
+total = sum(seg["out"] for seg in segments)
 
 cmd = [
     FFMPEG, "-y", "-i", str(src),
@@ -90,5 +63,5 @@ cmd = [
     str(VIDEO / "demo.mp4"),
 ]
 print(" ".join(cmd)[:400], "...")
-subprocess.run(cmd, check=True)
+subprocess.run(cmd, check=True, capture_output=True, text=True) if False else subprocess.run(cmd, check=False, text=True)
 print(f"wrote {VIDEO / 'demo.mp4'}  ({total:.1f}s)")

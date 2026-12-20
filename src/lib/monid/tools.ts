@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { ToolDescriptor } from "@openuidev/lang-core";
 
-import { assertBudget, recordSpend } from "./budget";
+import { reserveBudget } from "./budget";
 import { discover, monidEnabled, run, type MonidRun } from "./client";
 import { sampleCompany, sampleComps, sampleCostOfLiving, sampleOpenRoles } from "./fixtures";
 
@@ -30,12 +30,22 @@ async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
 }
 
 async function paidRun(provider: string, endpoint: string, input: Record<string, unknown>): Promise<MonidRun> {
-  assertBudget();
-  const result = await run(provider, endpoint, input);
-  recordSpend(result.cost);
-  if (result.status === "BLOCKED") throw new Error(`Monid blocked the run: ${JSON.stringify(result).slice(0, 300)}`);
-  if (result.status !== "COMPLETED") throw new Error(`Monid run ${result.status}`);
-  return result;
+  // Reserve before awaiting so parallel runs cannot all pass the same check.
+  const settle = reserveBudget();
+  try {
+    const result = await run(provider, endpoint, input);
+    settle(result.cost);
+    if (result.status === "BLOCKED") throw new Error(`Monid blocked the run: ${JSON.stringify(result).slice(0, 300)}`);
+    if (result.status !== "COMPLETED") throw new Error(`Monid run ${result.status}`);
+    // A completed run can still carry the upstream provider's error.
+    if (result.providerResponse?.error) {
+      throw new Error(`Monid provider error: ${JSON.stringify(result.providerResponse.error).slice(0, 200)}`);
+    }
+    return result;
+  } catch (error) {
+    settle(0);
+    throw error;
+  }
 }
 
 /** Try a known endpoint, then fall back to the best discover hit for the query. */
@@ -63,7 +73,7 @@ function collectObjects(value: unknown, out: Record<string, unknown>[] = [], dep
   if (Array.isArray(value)) {
     for (const item of value) {
       if (isObject(item)) out.push(item);
-      else collectObjects(item, out, depth + 1);
+      collectObjects(item, out, depth + 1);
     }
   } else if (isObject(value)) {
     for (const item of Object.values(value)) collectObjects(item, out, depth + 1);

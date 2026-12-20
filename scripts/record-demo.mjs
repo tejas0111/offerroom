@@ -48,15 +48,32 @@ await page.addInitScript(() => {
   );
 });
 
+// Captions are drawn into the page, so the video needs no ffmpeg text filter.
+const caption = (text) =>
+  page.evaluate((t) => {
+    let c = document.getElementById("__caption");
+    if (!c) {
+      c = document.createElement("div");
+      c.id = "__caption";
+      c.style.cssText =
+        "position:fixed;left:24px;bottom:92px;z-index:2147483646;font-family:Georgia,serif;font-size:17px;line-height:1.3;color:#17140F;background:rgba(246,242,234,.96);border:1px solid #DED6C7;border-left:3px solid #E8B931;padding:8px 14px;max-width:520px;box-shadow:0 2px 10px rgba(0,0,0,.08)";
+      document.body.appendChild(c);
+    }
+    c.textContent = t;
+  }, text);
+
 await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded" });
 await page.waitForSelector("text=Review my offer");
 mark("welcome");
+await caption("Paste an offer. Get the room, not a paragraph.");
 await page.waitForTimeout(2600);
 
 await page.getByText("Review my offer", { exact: true }).first().click();
+await caption("OpenUI streams the screen while the model writes it.");
 mark("clicked");
 await page.waitForSelector(".or-hero", { timeout: 240000 });
 mark("screen1");
+await caption("Market position you can point at.");
 await page.waitForTimeout(2500);
 
 await page.mouse.move(720, 500);
@@ -65,32 +82,26 @@ await page.waitForTimeout(1400);
 await page.mouse.wheel(0, 650);
 await page.waitForTimeout(1400);
 mark("scrolled");
+await caption("Every number traceable to its source.");
 
 const composer = page.getByRole("textbox").last();
 await composer.click();
 await page.keyboard.type("Plan my counter: 8% more base, 20k more equity, and draft the email.", { delay: 18 });
 mark("typed");
+await caption("Ask for the counter.");
 await page.keyboard.press("Enter");
 
 // The first screen can already contain an email draft, so wait for the
 // second one, which belongs to the follow-up answer.
 await page.waitForFunction(() => document.querySelectorAll(".or-email").length >= 2, null, { timeout: 240000 });
 mark("screen2");
+await caption("The counter, and the draft that asks.");
 await page.waitForTimeout(2500);
 await page.locator(".or-email").last().scrollIntoViewIfNeeded();
 await page.waitForTimeout(800);
 
-const slider = page.locator('input[type="range"], [role="slider"]').last();
-await slider.waitFor({ timeout: 30000 });
-const box = await slider.boundingBox();
-if (box) {
-  await page.mouse.move(box.x + box.width * 0.35, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 14 });
-  await page.mouse.up();
-}
-mark("slider");
-await page.waitForTimeout(3000);
+await caption("OfferRoom · Burn the Chat");
+await page.waitForTimeout(2600);
 mark("end");
 
 await context.close();
