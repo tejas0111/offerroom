@@ -1,0 +1,105 @@
+import librarySpec from "@/generated/spec.json";
+import { generateSystemPrompt } from "@openuidev/lang-core";
+import {
+  convertToModelMessages,
+  createUIMessageStreamResponse,
+  stepCountIs,
+  streamText,
+  toUIMessageStream,
+  type ModelMessage,
+  type UIMessage,
+} from "ai";
+
+import { createLLMProvider, llmConfig } from "@/lib/llm";
+import { researchForTurn } from "@/lib/research";
+
+// The generated spec carries the library and its prompt options; generateSystemPrompt takes them separately.
+const { promptOptions, ...library } = librarySpec;
+
+export const runtime = "nodejs";
+export const maxDuration = 120;
+
+/** Recent turns only: the keyless demo backend caps the whole request at 16k characters. */
+const MAX_HISTORY = 6;
+
+export async function POST(req: Request) {
+  const { messages: uiMessages, model: requestedModel } = (await req.json()) as {
+    messages?: UIMessage[];
+    model?: unknown;
+  };
+
+  if (!Array.isArray(uiMessages) || uiMessages.length === 0) {
+    return badRequest("messages must be a non-empty UIMessage[]");
+  }
+
+  const modelMessages = await convertToModelMessages(uiMessages);
+  const question = modelMessages.at(-1);
+  if (question?.role !== "user") {
+    return badRequest("messages must end with a user message");
+  }
+
+  const config = llmConfig(requestedModel);
+  const openai = createLLMProvider(config);
+
+  // Research before generation: extract the offer, fetch Monid data, and pass
+  // it to the model as compact context. The data never enters the chat history.
+  const research = await researchForTurn(textOf(question)).catch(() => null);
+  const basePrompt = generateSystemPrompt({ library, promptOptions });
+  const system = research
+    ? `${basePrompt}\n\n## RESEARCH CONTEXT\nReal data fetched for this turn (use these numbers; if a block says source "sample", label it as sample data):\n${JSON.stringify(research)}`
+    : basePrompt;
+
+  // The keyless demo endpoint rejects requests that carry a system role, so the
+  // instructions ride at the top of the user turn instead. Any other
+  // OpenAI-compatible backend sees the same text.
+  const history = modelMessages.slice(-MAX_HISTORY);
+  const last = history.at(-1);
+  if (!last || last.role !== "user") {
+    return badRequest("messages must end with a user message");
+  }
+  const messages: ModelMessage[] = [
+    ...history.slice(0, -1),
+    { role: "user", content: `${system}\n\n---\n\n${textOf(last)}` },
+  ];
+
+  const result = streamText({
+    model: openai.chat(config.model),
+    messages,
+    stopWhen: stepCountIs(2),
+    maxRetries: 1,
+    abortSignal: req.signal,
+  });
+
+  // The keyless demo backend caps requests at ~16k characters; keep this visible.
+  const sentChars = system.length + JSON.stringify(history).length;
+  console.log(`[chat] ~${sentChars} chars sent (limit ~16000)`);
+
+  return createUIMessageStreamResponse({
+    // Surface provider refusals in the chat instead of a silent blank message.
+    stream: toUIMessageStream({
+      stream: result.stream,
+      onError: (error) => friendlyError(error),
+    }),
+  });
+}
+
+/** The keyless demo endpoint reports rate limits as a bogus "invalid model" error. */
+function friendlyError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/invalid model or alias/i.test(message)) {
+    return "The demo model endpoint is rate-limited right now. Wait about a minute and send again, or point LLM_BASE_URL / LLM_MODEL at another OpenAI-compatible model.";
+  }
+  return message;
+}
+
+function textOf(message: ModelMessage): string {
+  if (typeof message.content === "string") return message.content;
+  return message.content
+    .filter((part): part is { type: "text"; text: string } => part.type === "text")
+    .map((part) => part.text)
+    .join("\n");
+}
+
+function badRequest(message: string): Response {
+  return Response.json({ error: { message } }, { status: 400 });
+}

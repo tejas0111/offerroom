@@ -1,0 +1,122 @@
+/**
+ * Monid gateway client: discover -> inspect -> run, plus wallet balance.
+ *
+ * Docs: https://monid.ai/docs/api/overview
+ * Auth: Authorization: Bearer monid_live_...
+ */
+
+const BASE_URL = process.env.MONID_BASE_URL || "https://api.monid.ai";
+
+export class MonidError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+    readonly code?: string,
+  ) {
+    super(message);
+    this.name = "MonidError";
+  }
+}
+
+export type MonidEndpointCard = {
+  provider: string;
+  endpoint: string;
+  displayName?: string;
+  displayDescription?: string;
+  price?: unknown;
+  score?: number;
+};
+
+export type MonidRun = {
+  runId: string;
+  provider: string;
+  endpoint: string;
+  status: string;
+  output?: unknown;
+  price?: unknown;
+  cost?: number;
+  resultCount?: number;
+  providerResponse?: { httpStatus?: number; error?: unknown };
+  createdAt?: string;
+  completedAt?: string;
+};
+
+export function monidKey(): string {
+  return process.env.MONID_API_KEY?.trim() ?? "";
+}
+
+export function monidEnabled(): boolean {
+  return monidKey().length > 0;
+}
+
+async function call<T>(path: string, init?: { body?: unknown; method?: string; signal?: AbortSignal }): Promise<T> {
+  const key = monidKey();
+  if (!key) throw new MonidError("MONID_API_KEY is not set");
+
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: init?.method ?? (init?.body ? "POST" : "GET"),
+    headers: {
+      Authorization: `Bearer ${key}`,
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: init?.body ? JSON.stringify(init.body) : undefined,
+    signal: init?.signal,
+  });
+
+  const text = await res.text();
+  let payload: unknown = null;
+  try {
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    payload = text;
+  }
+
+  if (!res.ok) {
+    const err = payload as { error?: { message?: string; code?: string } } | null;
+    throw new MonidError(
+      err?.error?.message || `Monid ${path} failed (${res.status})`,
+      res.status,
+      err?.error?.code,
+    );
+  }
+  return payload as T;
+}
+
+/** Semantic endpoint search. */
+export async function discover(q: string, opts?: { limit?: number; signal?: AbortSignal }) {
+  const res = await call<{ items?: MonidEndpointCard[]; total?: number }>("/v1/discover/endpoints", {
+    body: { q, limit: opts?.limit ?? 5 },
+    signal: opts?.signal,
+  });
+  return res.items ?? [];
+}
+
+/** Free schema/price lookup for one endpoint. */
+export async function inspect(provider: string, endpoint: string, signal?: AbortSignal) {
+  return call<{
+    provider: string;
+    endpoint: string;
+    description?: string;
+    price?: unknown;
+    input?: unknown;
+    hints?: unknown;
+  }>("/v1/inspect", { body: { provider, endpoint }, signal });
+}
+
+/** Execute one endpoint. maxCost caps the estimated charge. */
+export async function run(
+  provider: string,
+  endpoint: string,
+  input: Record<string, unknown>,
+  opts?: { maxCost?: number; tag?: string; signal?: AbortSignal },
+) {
+  const maxCost = opts?.maxCost ?? Number(process.env.MONID_MAX_COST_PER_RUN || 0.05);
+  return call<MonidRun>("/v1/run", {
+    body: { provider, endpoint, input, maxCost, tag: opts?.tag },
+    signal: opts?.signal,
+  });
+}
+
+export async function balance(signal?: AbortSignal) {
+  return call<{ balance?: { value: number; currency: string } }>("/v1/wallet/balance", { signal });
+}
