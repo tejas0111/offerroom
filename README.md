@@ -17,8 +17,10 @@ Paste an offer. Get the screen that decides your counter - not another wall of t
 </p>
 
 <p align="center">
-  <a href="docs/demo.mp4"><strong>Watch the 37s demo</strong></a> ·
-  <a href="https://www.burnthechat.com/">Burn the Chat buildathon</a>
+  <a href="docs/demo.mp4"><strong>Watch the demo</strong></a> ·
+  <a href="https://tejas0111.github.io/offerroom/">Website</a> ·
+  <a href="https://www.burnthechat.com/">Burn the Chat buildathon</a> ·
+  <a href="https://x.com/tejas_yank/status/2134908303406756169">Announcement</a>
 </p>
 
 Most AI answers about a job offer are essays: "consider these factors". OfferRoom answers with an interface you operate. Every reply is a working screen generated in OpenUI Lang: the deal sheet, your market percentile, a stamped verdict, a counter whose sliders move the package, and the email that asks - all backed by live compensation data from Monid.
