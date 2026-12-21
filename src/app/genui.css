@@ -10,6 +10,11 @@
   --or-highlight: #e8b931;
   --or-money: #0e6b4c;
   --or-risk: #a6402d;
+}
+
+/* The next/font variables live on <body>, so the font tokens must be declared
+   there too - a var() resolved on :root would be invalid and inherit as empty. */
+body {
   --or-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --or-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
   --or-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
