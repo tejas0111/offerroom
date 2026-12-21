@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(4000);
+const toggle = page.locator("button").first();
+await toggle.click();
+await page.waitForTimeout(1500);
+const text = await page.evaluate(() => document.body.innerText);
+console.log(text.split("\n").filter((l) => l.trim()).slice(0, 14).join(" | "));
+await page.screenshot({ path: "/data/tmp/opencode/shots/sidebar.png" });
+await browser.close();

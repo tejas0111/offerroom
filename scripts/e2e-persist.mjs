@@ -1,0 +1,16 @@
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+page.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 300)); });
+await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded" });
+await page.getByText("Review my offer", { exact: true }).first().click();
+await page.waitForSelector(".or-hero", { timeout: 240000 });
+await page.waitForTimeout(6000);
+const before = (await page.evaluate(() => document.body.innerText)).length;
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForTimeout(6000);
+const after = (await page.evaluate(() => document.body.innerText)).length;
+const hasHero = await page.locator(".or-hero").count();
+console.log(JSON.stringify({ before, after, hasHeroAfterReload: hasHero }));
+await page.screenshot({ path: "/data/tmp/opencode/shots/persist.png" });
+await browser.close();

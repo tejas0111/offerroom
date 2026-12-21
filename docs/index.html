@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OfferRoom - the negotiation room for your job offer</title>
+    <meta name="description" content="Paste an offer and get the screen that decides your counter: market percentile, counter plan and the email that asks. Built with OpenUI and Monid." />
+    <meta property="og:title" content="OfferRoom - the negotiation room for your job offer" />
+    <meta property="og:description" content="Your offer, as a room you can negotiate in." />
+    <meta property="og:image" content="og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="offerroom-logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f6f2ea;
+        --surface: #fffdf8;
+        --ink: #17140f;
+        --muted: #6b6459;
+        --rule: #ded6c7;
+        --highlighter: #e8b931;
+        --money: #0e6b4c;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; }
+      header { display: flex; align-items: center; gap: 12px; margin-bottom: 64px; }
+      header img { width: 34px; height: 34px; }
+      .mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+      h1 {
+        font-family: Fraunces, Georgia, serif;
+        font-weight: 600;
+        font-size: clamp(44px, 7vw, 84px);
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+        margin: 0 0 24px;
+      }
+      .lede { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0 0 40px; }
+      .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 56px; }
+      .btn {
+        display: inline-block; padding: 11px 18px; border-radius: 2px; text-decoration: none;
+        font-weight: 600; font-size: 14px; border: 1px solid var(--ink);
+        color: var(--paper); background: var(--ink);
+      }
+      .btn.ghost { color: var(--ink); background: transparent; }
+      video { width: 100%; border: 1px solid var(--rule); border-radius: 2px; display: block; background: #000; }
+      .caption { margin-top: 10px; }
+      section { margin-top: 56px; }
+      h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 26px; letter-spacing: -0.015em; margin: 0 0 16px; }
+      .shot { width: 100%; border: 1px solid var(--rule); border-radius: 2px; display: block; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+      .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; padding: 20px; }
+      .card h3 { margin: 0 0 6px; font-size: 16px; }
+      .card p { margin: 0; font-size: 14px; color: var(--muted); }
+      footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      a { color: inherit; }
+      .accent { color: var(--money); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <img src="offerroom-logo.svg" alt="" />
+        <span class="mono">OfferRoom</span>
+      </header>
+
+      <h1>Your offer,<br />as a room you can<br />negotiate in.</h1>
+      <p class="lede">
+        Most AI advice about a job offer is a wall of text. OfferRoom answers with a working interface:
+        where you sit in the market, what to counter, and the email that asks - rendered live with
+        OpenUI and backed by real compensation data from Monid.
+      </p>
+
+      <div class="cta">
+        <a class="btn" href="https://github.com/tejas0111/offerroom">View on GitHub</a>
+        <a class="btn ghost" href="#demo">Watch the demo</a>
+      </div>
+
+      <section id="demo">
+        <h2>The demo</h2>
+        <video controls playsinline preload="metadata" poster="og.png" src="demo.mp4"></video>
+        <p class="caption mono">37s · offer review with live market data · the counter room</p>
+      </section>
+
+      <section>
+        <h2>The deal sheet</h2>
+        <img class="shot" src="screens/deal.png" alt="OfferRoom deal sheet with market band" />
+      </section>
+
+      <section>
+        <h2>Why it is not a chat app</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>The answer is a screen</h3>
+            <p>Every reply is a complete interface in OpenUI Lang, not a paragraph with widgets dropped in.</p>
+          </div>
+          <div class="card">
+            <h3>Numbers you can trace</h3>
+            <p>Market comps come from Monid (Levels.fyi samples, company profile, cost of living), with provenance on every screen.</p>
+          </div>
+          <div class="card">
+            <h3>The counter is the interface</h3>
+            <p>Sliders are bound to variables; the delta and the email update as you move them.</p>
+          </div>
+          <div class="card">
+            <h3>The arithmetic is shown</h3>
+            <p>Base, bonus, equity, sign-on and the market percentile are computed in the interface, not by the model.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Run it</h2>
+        <div class="card">
+          <p class="mono" style="margin-bottom:10px">git clone https://github.com/tejas0111/offerroom</p>
+          <p class="mono" style="margin:0">npm install &amp;&amp; npm run dev</p>
+        </div>
+      </section>
+
+      <footer>
+        <span class="mono">Burn the Chat · OpenUI buildathon · Application track</span>
+        <span class="mono"><a href="https://github.com/tejas0111/offerroom">github.com/tejas0111/offerroom</a></span>
+      </footer>
+    </div>
+  </body>
+</html>
