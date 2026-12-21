@@ -1,7 +1,8 @@
 "use client";
 
+import { IntakeRoom } from "@/components/intake-room";
 import { library } from "@/lib/library";
-import { OPENUI_LOGO, STARTERS } from "@/lib/starters";
+import { OPENUI_LOGO } from "@/lib/starters";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import {
   AgentInterface,
@@ -29,21 +30,12 @@ export default function OfferRoomChat({ monidLive }: { monidLive: boolean }) {
         componentLibrary={library}
         logoUrl={OPENUI_LOGO}
         theme={{ mode: "light" }}
-        starters={STARTERS}
         agentName="OfferRoom"
       >
         <AgentInterface.ThreadHeader showChatTitle={false} />
-        <AgentInterface.Welcome
-          image={<img src={OPENUI_LOGO} alt="" width={72} height={72} />}
-          title="What are we negotiating?"
-          description={
-            monidLive
-              ? "Paste an offer, or open a sample room. Market data is live from Monid."
-              : "Paste an offer, or open a sample room. Market data is sample until Monid is connected."
-          }
-          starterVariant="card"
-          glowAnimation
-        />
+        <AgentInterface.Welcome glowAnimation>
+          <IntakeRoom />
+        </AgentInterface.Welcome>
       </AgentInterface>
     </ThemeProvider>
   );

@@ -622,3 +622,121 @@ body {
 .openui-agent-thread-header {
   background: transparent;
 }
+
+/* ---------- Intake room (the first screen) ---------- */
+
+.or-intake {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: left;
+  padding: 8px 4px;
+}
+
+.or-intake-title {
+  font-family: var(--or-serif);
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 10px 0 12px;
+}
+
+.or-intake-lede {
+  font-size: 15px;
+  color: var(--or-muted);
+  margin: 0 0 22px;
+  max-width: 56ch;
+}
+
+.or-intake-form {
+  border: 1px solid var(--or-rule);
+  background: var(--or-surface);
+  border-radius: 2px;
+}
+
+.or-intake-input {
+  width: 100%;
+  border: 0;
+  resize: vertical;
+  padding: 14px 16px;
+  font-family: var(--or-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--or-ink);
+  background: transparent;
+  outline: none;
+  min-height: 96px;
+  display: block;
+}
+
+.or-intake-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--or-rule);
+  background: var(--or-paper);
+}
+
+.or-intake-submit {
+  background: var(--or-ink);
+  color: var(--or-paper);
+  border: 1px solid var(--or-ink);
+  padding: 8px 14px;
+  font-family: var(--or-sans);
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.or-intake-submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.or-intake-hint {
+  font-family: var(--or-mono);
+  font-size: 10.5px;
+  color: var(--or-muted);
+}
+
+.or-intake-samples {
+  margin-top: 26px;
+}
+
+.or-intake-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.or-chip-btn {
+  border: 1px solid var(--or-rule);
+  background: var(--or-surface);
+  border-radius: 2px;
+  padding: 7px 12px;
+  font-family: var(--or-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--or-ink);
+  cursor: pointer;
+}
+
+.or-chip-btn:hover {
+  border-color: var(--or-ink);
+}
+
+.or-chip-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.or-intake-foot {
+  margin-top: 26px;
+  font-family: var(--or-mono);
+  font-size: 10.5px;
+  color: var(--or-muted);
+  line-height: 1.6;
+}

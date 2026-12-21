@@ -1,0 +1,11 @@
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 200)); });
+await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded" });
+await page.getByText("Google L5", { exact: true }).click();
+await page.waitForSelector(".or-hero", { timeout: 240000 });
+await page.waitForTimeout(3000);
+await page.screenshot({ path: "/data/tmp/opencode/shots/intake-test.png" });
+console.log("OK hero rendered");
+await browser.close();
