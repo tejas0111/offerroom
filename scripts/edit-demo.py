@@ -16,7 +16,7 @@ src = VIDEO / data["video"]
 
 # Playwright's video starts before the page paints, so the marks (taken from
 # script start) run ahead of the video. Calibrated on this take by sampling frames.
-VIDEO_OFFSET_MS = 19500
+VIDEO_OFFSET_MS = 4000
 
 # Speed per phase, keyed by the mark a segment starts at. Only model waits are compressed.
 SPEED = {
