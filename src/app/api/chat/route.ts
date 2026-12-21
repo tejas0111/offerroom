@@ -12,6 +12,7 @@ import {
 
 import { createLLMProvider, llmConfig } from "@/lib/llm";
 import { researchForTurn } from "@/lib/research";
+import { appendMessages } from "@/lib/thread-store";
 
 // The generated spec carries the library and its prompt options; generateSystemPrompt takes them separately.
 const { promptOptions, ...library } = librarySpec;
@@ -23,9 +24,14 @@ export const maxDuration = 120;
 const MAX_HISTORY = 4;
 
 export async function POST(req: Request) {
-  const { messages: uiMessages, model: requestedModel } = (await req.json()) as {
+  const {
+    messages: uiMessages,
+    model: requestedModel,
+    threadId,
+  } = (await req.json()) as {
     messages?: UIMessage[];
     model?: unknown;
+    threadId?: string;
   };
 
   if (!Array.isArray(uiMessages) || uiMessages.length === 0) {
@@ -54,9 +60,12 @@ export async function POST(req: Request) {
   const researchJson = research ? JSON.stringify(research) : "";
   // Hard request budget: the keyless demo endpoint caps a request at ~16k
   // characters, so the prompt, the offer and the research share one budget.
-  const REQUEST_BUDGET = 14500;
-  const room = Math.max(1200, REQUEST_BUDGET - basePrompt.length);
-  const context = researchJson.slice(0, Math.max(0, room - 3000));
+  // The research gets its share FIRST - a zero-length context silently turns
+  // every Monid-backed screen into a guess.
+  const REQUEST_BUDGET = 15500;
+  const room = Math.max(0, REQUEST_BUDGET - basePrompt.length);
+  const userCap = Math.min(3000, Math.max(400, Math.floor(room * 0.4)));
+  const context = researchJson.slice(0, Math.max(0, room - userCap - 200));
   const dealLine = research?.offer
     ? `CURRENT DEAL: ${Object.entries(research.offer)
         .filter(([, v]) => v !== undefined && v !== null)
@@ -77,7 +86,7 @@ export async function POST(req: Request) {
   if (!last || last.role !== "user") {
     return badRequest("messages must end with a user message");
   }
-  const userText = textOf(last).slice(0, Math.min(6000, Math.max(600, room - context.length)));
+  const userText = textOf(last).slice(0, userCap);
   const messages: ModelMessage[] = [
     ...history.slice(0, -1),
     { role: "user", content: `${system}\n\n---\n\n${userText}` },
@@ -95,6 +104,22 @@ export async function POST(req: Request) {
     stopWhen: stepCountIs(2),
     maxRetries: 1,
     abortSignal: req.signal,
+    // Persist the completed turn so the thread survives a reload.
+    onEnd: async ({ responseMessages }) => {
+      if (typeof threadId !== "string" || !threadId) return;
+      const userMessage = uiMessages.at(-1);
+      const answer = responseMessages.at(-1);
+      const answerText = answer ? textOf(answer) : "";
+      if (!userMessage || !answerText) return;
+      try {
+        await appendMessages(threadId, [
+          userMessage,
+          { id: crypto.randomUUID(), role: "assistant", parts: [{ type: "text", text: answerText }] },
+        ]);
+      } catch (error) {
+        console.error("Failed to save the turn:", error);
+      }
+    },
   });
 
   // The keyless demo backend caps requests at ~16k characters; keep this visible.

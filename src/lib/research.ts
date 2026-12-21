@@ -135,7 +135,7 @@ export async function researchForTurn(texts: string[]): Promise<ResearchContext 
     if (v && Array.isArray(v.rows)) {
       return {
         ...v,
-        rows: v.rows.slice(0, 5).map(({ company, title, mid }) => ({ company, title, mid })),
+        rows: v.rows.slice(0, 4).map(({ company, title, mid }) => ({ company, title, mid })),
       };
     }
     return value;
@@ -143,7 +143,7 @@ export async function researchForTurn(texts: string[]): Promise<ResearchContext 
 
   const trimRoles = (value: unknown) => {
     const v = value as { rows?: unknown[] } | undefined;
-    if (v && Array.isArray(v.rows)) return { ...v, rows: v.rows.slice(0, 2) };
+    if (v && Array.isArray(v.rows)) return { ...v, rows: v.rows.slice(0, 1) };
     return value;
   };
 

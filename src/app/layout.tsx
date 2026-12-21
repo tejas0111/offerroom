@@ -14,8 +14,21 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://offerroom.app"),
   title: "OfferRoom · negotiate your offer",
-  description: "The negotiation room for your job offer: market comps, counter plan and the email.",
+  description: "The negotiation room for your job offer: live market comps, a counter plan and the email that asks.",
+  openGraph: {
+    title: "OfferRoom · negotiate your offer",
+    description: "Your offer, as a room you can negotiate in.",
+    images: ["/og.png"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OfferRoom · negotiate your offer",
+    description: "Your offer, as a room you can negotiate in.",
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({
