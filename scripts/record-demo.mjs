@@ -86,23 +86,26 @@ await caption("Every number traceable to its source.");
 
 const composer = page.getByRole("textbox").last();
 await composer.click();
-await page.keyboard.type("Plan my counter: 8% more base, 20k more equity, and draft the email.", { delay: 18 });
+await page.keyboard.type("Plan my counter: base 229k plus 8%, equity 154k plus 20k, keep the 15% bonus and 30k sign-on. Draft the email.", { delay: 14 });
 mark("typed");
 await caption("Ask for the counter.");
-const emailsBefore = await page.locator(".or-email").count();
+const beforeLen = (await page.evaluate(() => document.body.innerText)).length;
 await page.keyboard.press("Enter");
 
-// Wait for the follow-up answer: one more email draft than before.
-await page.waitForFunction(
-  (n) => document.querySelectorAll(".or-email").length > n,
-  emailsBefore,
-  { timeout: 240000 },
-);
+// Wait for the follow-up answer to stream and settle.
+await page.waitForFunction((n) => document.body.innerText.length > n + 200, beforeLen, { timeout: 240000 });
+let lastLen = -1;
+let stable = 0;
+for (let i = 0; i < 80; i++) {
+  const len = await page.evaluate(() => document.body.innerText.length);
+  stable = len === lastLen ? stable + 1 : 0;
+  lastLen = len;
+  if (stable >= 2) break; // 8s without growth
+  await page.waitForTimeout(4000);
+}
 mark("screen2");
 await caption("The counter, and the draft that asks.");
 await page.waitForTimeout(2500);
-await page.locator(".or-email").last().scrollIntoViewIfNeeded();
-await page.waitForTimeout(800);
 
 await caption("OfferRoom · Burn the Chat");
 await page.waitForTimeout(2600);

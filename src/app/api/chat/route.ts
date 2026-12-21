@@ -57,8 +57,14 @@ export async function POST(req: Request) {
   const REQUEST_BUDGET = 14500;
   const room = Math.max(1200, REQUEST_BUDGET - basePrompt.length);
   const context = researchJson.slice(0, Math.max(0, room - 3000));
+  const dealLine = research?.offer
+    ? `CURRENT DEAL: ${Object.entries(research.offer)
+        .filter(([, v]) => v !== undefined && v !== null)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(" · ")}`
+    : "";
   const system = research
-    ? `${basePrompt}\n\n## RESEARCH CONTEXT\nReal data fetched for this turn (use these numbers; if a block says source "sample", label it as sample data):\n${context}`
+    ? `${basePrompt}\n\n## RESEARCH CONTEXT\n${dealLine}\nThis is the offer already in the conversation: never ask for these fields again. Real data fetched for this turn (use these numbers; if a block says source "sample", label it as sample data):\n${context}`
     : basePrompt;
 
   // The keyless demo endpoint rejects requests that carry a system role, so the

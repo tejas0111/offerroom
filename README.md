@@ -4,8 +4,8 @@
 
 Built for the [Burn the Chat](https://www.burnthechat.com/) buildathon (OpenUI) with real data from [Monid](https://monid.ai).
 
-**Demo:** [docs/demo.mp4](docs/demo.mp4) (38s) · **Screens:** [title](docs/screens/title.png) ·
-[deal sheet](docs/screens/deal.png) · [counter plan](docs/screens/counter.png)
+**Demo:** [docs/demo.mp4](docs/demo.mp4) - 36s: title, a live offer review, the counter room, end card.
+
 
 ## Why it is not a chat app
 
