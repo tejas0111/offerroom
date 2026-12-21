@@ -540,3 +540,60 @@
   border: 1px solid var(--or-rule);
   border-radius: 2px;
 }
+
+/* ---------- Shell: welcome ---------- */
+
+.openui-agent-welcome-screen .openui-agent-welcome-screen__title {
+  font-family: var(--or-serif);
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  color: var(--or-ink);
+}
+
+.openui-agent-welcome-screen .openui-agent-welcome-screen__description {
+  font-family: var(--or-sans);
+  font-size: 15px;
+  color: var(--or-muted);
+}
+
+.openui-agent-welcome-screen .openui-agent-conversation-starter--card .openui-agent-conversation-starter-item-card {
+  background: var(--or-surface);
+  border: 1px solid var(--or-rule);
+  border-radius: 2px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.openui-agent-conversation-starter--card .openui-agent-conversation-starter-item-card:hover {
+  border-color: var(--or-ink);
+  background: var(--or-paper);
+}
+
+.openui-agent-conversation-starter-item-card__text {
+  font-family: var(--or-sans);
+  color: var(--or-ink);
+}
+
+.openui-agent-conversation-starter-item-card__icon {
+  color: var(--or-highlight);
+}
+
+.openui-agent-welcome-screen .openui-agent-welcome-screen__desktop-composer .openui-agent-desktop-welcome-composer {
+  background: var(--or-surface);
+  border: 1px solid var(--or-rule);
+  border-radius: 2px;
+}
+
+.openui-agent-desktop-welcome-composer__input {
+  font-family: var(--or-sans);
+  color: var(--or-ink);
+}
+
+.openui-agent-desktop-welcome-composer__input::placeholder {
+  color: var(--or-faint);
+}
+
+.openui-agent-welcome-screen .openui-agent-desktop-welcome-composer__submit-button {
+  border-radius: 2px;
+  background: var(--or-ink);
+}
