@@ -68,7 +68,7 @@ mark("welcome");
 await caption("Paste an offer. Get the room, not a paragraph.");
 await page.waitForTimeout(2600);
 
-await page.getByText("Review my offer", { exact: true }).first().click();
+await page.getByText("Open a room: Google L5 offer", { exact: true }).first().click();
 await caption("OpenUI streams the screen while the model writes it.");
 mark("clicked");
 await page.waitForSelector(".or-hero", { timeout: 240000 });

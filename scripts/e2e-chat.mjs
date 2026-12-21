@@ -1,6 +1,6 @@
 import { chromium } from "playwright-core";
 
-const starter = process.argv[2] ?? "Review my offer";
+const starter = process.argv[2] ?? "Open a room: Google L5 offer";
 const shot = process.argv[3] ?? "/data/tmp/opencode/shots/chat.png";
 
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });

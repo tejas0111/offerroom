@@ -12,7 +12,7 @@ const SAMPLE_COUNTER =
 
 // No icon: starters show the default lightbulb.
 export const STARTERS = [
-  { displayText: "Review my offer", prompt: SAMPLE_OFFER },
-  { displayText: "Compare two offers", prompt: SAMPLE_COMPARE },
-  { displayText: "Plan my counter", prompt: SAMPLE_COUNTER },
+  { displayText: "Open a room: Google L5 offer", prompt: SAMPLE_OFFER },
+  { displayText: "Compare: Linear vs Notion", prompt: SAMPLE_COMPARE },
+  { displayText: "Counter room", prompt: SAMPLE_COUNTER },
 ];

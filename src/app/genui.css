@@ -602,3 +602,23 @@ body {
   border-radius: 2px;
   background: var(--or-ink);
 }
+
+/* ---------- Shell: conversation reads as a dossier, not a chat ---------- */
+
+.openui-shell-thread-message-user__content {
+  background: var(--or-paper);
+  color: var(--or-ink);
+  border: 1px solid var(--or-rule);
+  border-left: 3px solid var(--or-highlight);
+  border-radius: 2px;
+  font-family: var(--or-sans);
+  padding: 10px 14px;
+}
+
+.openui-shell-thread-message-assistant__content {
+  font-family: var(--or-sans);
+}
+
+.openui-agent-thread-header {
+  background: transparent;
+}

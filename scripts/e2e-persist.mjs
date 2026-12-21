@@ -3,7 +3,7 @@ const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", arg
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 page.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text().slice(0, 300)); });
 await page.goto("http://localhost:3000", { waitUntil: "domcontentloaded" });
-await page.getByText("Review my offer", { exact: true }).first().click();
+await page.getByText("Open a room: Google L5 offer", { exact: true }).first().click();
 await page.waitForSelector(".or-hero", { timeout: 240000 });
 await page.waitForTimeout(6000);
 const before = (await page.evaluate(() => document.body.innerText)).length;
