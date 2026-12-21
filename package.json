@@ -42,5 +42,24 @@
     "@openuidev/lang-core": true,
     "sharp": true,
     "unrs-resolver": true
-  }
+  },
+  "description": "OfferRoom - the negotiation room for your job offer. Generative UI with OpenUI, live market data from Monid.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tejas0111/offerroom.git"
+  },
+  "homepage": "https://github.com/tejas0111/offerroom#readme",
+  "bugs": {
+    "url": "https://github.com/tejas0111/offerroom/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "openui",
+    "generative-ui",
+    "monid",
+    "job-offer",
+    "negotiation",
+    "nextjs",
+    "ai"
+  ]
 }

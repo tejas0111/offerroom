@@ -149,7 +149,7 @@ If the offer is missing fields, ask for them instead of guessing. Voice: direct,
 const OFFERROOM_RULES = [
   "An offer review always includes exactly one Verdict, and a screen with a next step ends with one Button for it.",
   "OfferHero appears once per screen, at the top. Never repeat it on a follow-up: refer back in one Caption line.",
-  "CompBand's offer is exactly the OfferHero recurring total.",
+  "CompBand's offer is exactly the OfferHero recurring total. When the research context has a comps summary, the review screen must show CompBand and a Table of the rows - never call the market unverified.",
   "Verdict before the Table, and at most one Table with 4 rows.",
   "SourceLine sits directly under the block it sources.",
   "Sliders sit directly above the CounterDelta they drive.",
